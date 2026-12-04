@@ -105,6 +105,29 @@ function bubbleTexture(text: string) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+function keyboardTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1024; c.height = 512;
+  const g = c.getContext("2d") as CanvasRenderingContext2D;
+  g.fillStyle = "#171a20"; g.fillRect(0, 0, 1024, 512);
+  const pad = 18;
+  for (let r = 0; r < 5; r++) {
+    const y = 30 + r * 94;
+    const cols = 14;
+    const w = (1024 - pad * 2 - (cols - 1) * 9) / cols;
+    for (let i = 0; i < cols; i++) {
+      const x = pad + i * (w + 9);
+      g.fillStyle = r === 4 && i > 3 && i < 9 ? "#59637a" : "#4a5365";
+      g.beginPath(); g.roundRect(x, y, w, 78, 12); g.fill();
+      g.fillStyle = "rgba(255,255,255,0.10)";
+      g.beginPath(); g.roundRect(x + 4, y + 4, w - 8, 32, 9); g.fill();
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 export default function CharacterScene() {
   const host = useRef<HTMLDivElement>(null);
 
@@ -152,12 +175,27 @@ export default function CharacterScene() {
     add(root, new THREE.BoxGeometry(0.18, 0.9, 0.18), mat("#d8c4a0"), -1.6, -1.45, 0.7);
     add(root, new THREE.BoxGeometry(0.18, 0.9, 0.18), mat("#d8c4a0"), 1.6, -1.45, 0.7);
 
-    // laptop (back faces camera, covered in stickers)
+    // laptop: sticker lid facing the camera, keyboard deck in front of it
     const laptop = new THREE.Group();
-    laptop.position.set(0, -0.86, 0.35);
+    laptop.position.set(0, -0.66, 0.45);
+    laptop.rotation.x = -0.12;
     laptop.scale.setScalar(0.9);
     root.add(laptop);
-    add(laptop, new THREE.BoxGeometry(2.3, 0.06, 1.3), mat("#2a2e38", 0.35), 0, 0.03, 0.05);
+
+    // deck + keys
+    add(laptop, new THREE.BoxGeometry(2.3, 0.07, 1.15), mat("#2a2e38", 0.35), 0, 0.035, 0.15);
+    const kbTex = keyboardTexture();
+    disposables.push(kbTex);
+    const kbMat = new THREE.MeshStandardMaterial({ map: kbTex, roughness: 0.55, metalness: 0.03 });
+    disposables.push(kbMat);
+    const kbGeo = new THREE.PlaneGeometry(2.04, 0.88);
+    disposables.push(kbGeo);
+    const kb = new THREE.Mesh(kbGeo, kbMat);
+    kb.rotation.x = -Math.PI / 2;
+    kb.position.set(0, 0.073, 0.16);
+    laptop.add(kb);
+
+    // lid (sticker side faces the camera)
     const tex = stickerTexture();
     disposables.push(tex);
     const lidSide = mat("#1a1d24", 0.35);
@@ -167,21 +205,25 @@ export default function CharacterScene() {
     lidGeo.translate(0, 0.72, 0);
     disposables.push(lidGeo);
     const lid = new THREE.Mesh(lidGeo, [lidSide, lidSide, lidSide, lidSide, lidFace, lidSide]);
-    lid.position.set(0, 0.05, 0.7);
-    lid.rotation.x = -0.42;
+    lid.position.set(0, 0.05, -0.42);
+    lid.rotation.x = 0.34;
     laptop.add(lid);
 
-    // his two hands gripping the top edge of the lid (children of the lid so they tilt with it)
+    // his two hands on the keys, wrists disappearing behind the lid
     const handLoader = new THREE.TextureLoader();
-    const addHand = (src: string, aspect: number, x: number) => {
-      const hm = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: 0.02 });
+    const typers: { m: THREE.Mesh; phase: number; base: number }[] = [];
+    const addTypingHand = (src: string, aspect: number, x: number, phase: number) => {
+      const hm = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: 0.02, side: THREE.DoubleSide });
       disposables.push(hm);
-      const hh = 0.52;
+      const hh = 0.78;
       const hg = new THREE.PlaneGeometry(hh * aspect, hh);
       disposables.push(hg);
       const hand = new THREE.Mesh(hg, hm);
-      hand.position.set(x, 1.47 - hh / 2, 0.045);
-      lid.add(hand);
+      hand.rotation.x = -1.02;
+      const base = 0.3;
+      hand.position.set(x, 0.3, -0.02);
+      laptop.add(hand);
+      typers.push({ m: hand, phase, base });
       handLoader.load(src, (t) => {
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = 4;
@@ -190,10 +232,9 @@ export default function CharacterScene() {
         disposables.push(t);
         if (reduce) renderer.render(scene, camera);
       });
-      return hand;
     };
-    addHand(HAND_L_SRC, HAND_L_ASPECT, -0.78);
-    addHand(HAND_R_SRC, HAND_R_ASPECT, 0.78);
+    addTypingHand(HAND_L_SRC, HAND_L_ASPECT, -0.56, 0);
+    addTypingHand(HAND_R_SRC, HAND_R_ASPECT, 0.56, 1.7);
 
     // character: Ahmed's own 3D-style portrait standing behind the laptop
     const hero = new THREE.Group();
@@ -277,7 +318,7 @@ export default function CharacterScene() {
       const t = Math.tan((camera.fov * Math.PI) / 360);
       const dist = Math.max(halfH / t, halfW / t / camera.aspect);
       camera.position.set(0.2, 1.7, dist);
-      camera.lookAt(0, 0.85, 0);
+      camera.lookAt(0, 0.62, 0);
       camera.updateProjectionMatrix();
     };
     resize();
@@ -323,6 +364,11 @@ export default function CharacterScene() {
       hero.rotation.y += (target.x * 0.3 - hero.rotation.y) * 0.08;
       hero.rotation.x += (0.12 + target.y * 0.1 - hero.rotation.x) * 0.08;
       hero.rotation.z = Math.sin(t * 1.1) * 0.012 + pump * Math.sin(t * 40) * 0.03;
+      if (!reduce) {
+        typers.forEach((h) => {
+          h.m.position.y = h.base + Math.abs(Math.sin(t * 3.2 + h.phase)) * 0.016;
+        });
+      }
       root.rotation.y = target.x * 0.1;
       bubble.position.y = 2.45 + Math.sin(t * 1.4) * 0.06;
       sparks.forEach((s) => {
