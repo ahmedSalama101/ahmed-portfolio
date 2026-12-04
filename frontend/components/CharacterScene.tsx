@@ -8,71 +8,87 @@ import { HIM_ASPECT, HIM_SRC } from "./himData";
 /** Stylized toy-like 3D character: a developer flexing behind a sticker-covered laptop. */
 
 function stickerTexture() {
+  const W = 1600, H = 1040, S = 2.5;
   const c = document.createElement("canvas");
-  c.width = 640;
-  c.height = 420;
+  c.width = W;
+  c.height = H;
   const g = c.getContext("2d")!;
-  g.fillStyle = "#cfd6e2";
-  g.fillRect(0, 0, c.width, c.height);
-  // faint brushed-metal bands
-  for (let i = 0; i < 40; i++) {
-    g.fillStyle = i % 2 ? "#ffffff10" : "#00000008";
-    g.fillRect(0, i * 11, c.width, 6);
-  }
-  const badge = (x: number, y: number, r: number, bg: string, fg: string, text: string, rot: number, shape: "circle" | "square" | "pill" = "circle") => {
-    g.save();
-    g.translate(x, y);
-    g.rotate(rot);
-    g.fillStyle = "#ffffff";
-    const pad = 7;
-    const path = (extra: number) => {
-      g.beginPath();
-      if (shape === "circle") g.arc(0, 0, r + extra, 0, Math.PI * 2);
-      else if (shape === "square") g.roundRect(-r - extra, -r - extra, 2 * (r + extra), 2 * (r + extra), 16);
-      else g.roundRect(-r * 1.9 - extra, -r * 0.7 - extra, r * 3.8 + 2 * extra, r * 1.4 + 2 * extra, r * 0.7);
-    };
-    path(pad); g.shadowColor = "#0004"; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0;
-    path(0); g.fillStyle = bg; g.fill();
-    g.fillStyle = fg;
-    g.font = `800 ${Math.round(r * (text.length > 3 ? 0.62 : 0.9))}px system-ui, sans-serif`;
-    g.textAlign = "center";
-    g.textBaseline = "middle";
-    g.fillText(text, 0, 3);
+  const base = g.createLinearGradient(0, 0, W, H);
+  base.addColorStop(0, "#1a1d24"); base.addColorStop(0.5, "#262a33"); base.addColorStop(1, "#14161b");
+  g.fillStyle = base; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { g.fillStyle = i % 2 ? "rgba(255,255,255,0.05)" : "rgba(0,0,0,0.025)"; g.fillRect(0, i * 4, W, 2); }
+
+  // die-cut sticker: path -> thick white border + soft shadow -> art
+  const cut = (x: number, y: number, rot: number, w: number, h: number, shape: (g: CanvasRenderingContext2D) => void, art: (g: CanvasRenderingContext2D) => void) => {
+    g.save(); g.translate(x * S, y * S); g.rotate(rot); g.scale(S, S);
+    g.lineJoin = "round"; g.lineCap = "round";
+    g.shadowColor = "rgba(10,20,40,0.38)"; g.shadowBlur = 14; g.shadowOffsetY = 5;
+    g.beginPath(); shape(g); g.lineWidth = 11; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = "#fff"; g.fill();
+    g.shadowColor = "transparent";
+    g.save(); g.beginPath(); shape(g); g.clip(); art(g); g.restore();
+    // glossy sheen
+    g.save(); g.beginPath(); shape(g); g.clip();
+    const gl = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2);
+    gl.addColorStop(0, "rgba(255,255,255,0.28)"); gl.addColorStop(0.42, "rgba(255,255,255,0.06)"); gl.addColorStop(0.43, "rgba(255,255,255,0)");
+    g.fillStyle = gl; g.fillRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8); g.restore();
     g.restore();
   };
-  const star = (x: number, y: number, r: number, color: string, rot: number) => {
-    g.save(); g.translate(x, y); g.rotate(rot);
-    g.beginPath();
-    for (let i = 0; i < 10; i++) { const a = (i * Math.PI) / 5 - Math.PI / 2; const rr = i % 2 ? r * 0.45 : r; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-    g.closePath(); g.lineWidth = 12; g.strokeStyle = "#fff"; g.lineJoin = "round"; g.stroke(); g.fillStyle = color; g.fill(); g.restore();
+  const rr = (w: number, h: number, r: number) => (k: CanvasRenderingContext2D) => k.roundRect(-w / 2, -h / 2, w, h, r);
+  const circ = (r: number) => (k: CanvasRenderingContext2D) => k.arc(0, 0, r, 0, Math.PI * 2);
+  const txt = (k: CanvasRenderingContext2D, s: string, x: number, y: number, size: number, color: string, font = "system-ui, Arial Black, sans-serif", weight = 900) => {
+    k.font = `${weight} ${size}px ${font}`; k.textAlign = "center"; k.textBaseline = "middle"; k.fillStyle = color; k.fillText(s, x, y);
   };
-  const heart = (x: number, y: number, s: number, color: string, rot: number) => {
-    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
-    g.beginPath(); g.moveTo(0, 30); g.bezierCurveTo(-60, -10, -30, -55, 0, -22); g.bezierCurveTo(30, -55, 60, -10, 0, 30);
-    g.lineWidth = 8; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = color; g.fill(); g.restore();
-  };
-  const bolt = (x: number, y: number, s: number, rot: number) => {
-    g.save(); g.translate(x, y); g.rotate(rot); g.scale(s, s);
-    g.beginPath(); g.moveTo(10, -50); g.lineTo(-30, 8); g.lineTo(-4, 8); g.lineTo(-14, 50); g.lineTo(32, -12); g.lineTo(4, -12); g.closePath();
-    g.lineWidth = 8; g.strokeStyle = "#fff"; g.lineJoin = "round"; g.stroke(); g.fillStyle = "#ffc800"; g.fill(); g.restore();
-  };
-  badge(120, 110, 62, "#3178c6", "#fff", "TS", -0.15, "square");
-  badge(300, 90, 58, "#f7df1e", "#222", "JS", 0.1, "square");
-  badge(490, 120, 66, "#0c1a33", "#86d0b3", "</>", 0.18);
-  badge(90, 280, 56, "#e8590c", "#fff", "Rust", 0.2);
-  badge(250, 260, 64, "#e03131", "#fff", "CS50", -0.12);
-  badge(430, 285, 56, "#111", "#fff", "N", 0.0);
-  badge(560, 300, 44, "#2f5bea", "#fff", "git", -0.2, "pill");
-  badge(330, 185, 40, "#86d0b3", "#0c1a33", "Hello World", -0.08, "pill");
-  star(200, 180, 34, "#ffd43b", 0.3);
-  star(540, 215, 30, "#ff8fab", -0.2);
-  heart(60, 190, 0.9, "#ff4d6d", -0.25);
-  heart(400, 385, 0.8, "#ff6b8b", 0.2);
-  bolt(160, 365, 0.9, 0.2);
-  bolt(590, 60, 0.7, -0.3);
+  const fill = (k: CanvasRenderingContext2D, w: number, h: number, col: string) => { k.fillStyle = col; k.fillRect(-w, -h, w * 2, h * 2); };
+
+  const star4 = (k: CanvasRenderingContext2D, r: number) => { k.moveTo(0, -r); k.quadraticCurveTo(0, 0, r, 0); k.quadraticCurveTo(0, 0, 0, r); k.quadraticCurveTo(0, 0, -r, 0); k.quadraticCurveTo(0, 0, 0, -r); };
+  const shield = (k: CanvasRenderingContext2D) => { k.moveTo(-38, -46); k.lineTo(38, -46); k.lineTo(32, 28); k.lineTo(0, 48); k.lineTo(-32, 28); k.closePath(); };
+  // Row 1
+  cut(78, 72, -0.14, 100, 100, circ(46), (k) => {
+    fill(k, 60, 60, "#10232f"); k.strokeStyle = "#61dafb"; k.lineWidth = 4.5;
+    for (let i = 0; i < 3; i++) { k.save(); k.rotate((i * Math.PI) / 3); k.beginPath(); k.ellipse(0, 0, 36, 13, 0, 0, Math.PI * 2); k.stroke(); k.restore(); }
+    k.fillStyle = "#61dafb"; k.beginPath(); k.arc(0, 0, 6, 0, 7); k.fill();
+  });
+  cut(182, 66, 0.1, 84, 84, rr(84, 84, 10), (k) => { fill(k, 60, 60, "#f7df1e"); txt(k, "JS", 18, 22, 40, "#1b1b1b", "Arial Black, system-ui, sans-serif"); });
+  cut(282, 78, -0.1, 84, 84, rr(84, 84, 10), (k) => { fill(k, 60, 60, "#3178c6"); txt(k, "TS", 18, 22, 40, "#fff", "Arial Black, system-ui, sans-serif"); });
+  cut(398, 70, 0.12, 100, 90, shield, (k) => { fill(k, 60, 60, "#e44d26"); k.fillStyle = "#f16529"; k.fillRect(0, -60, 60, 120); txt(k, "5", 0, 2, 54, "#fff"); });
+  cut(500, 76, -0.1, 100, 90, shield, (k) => { fill(k, 60, 60, "#264de4"); k.fillStyle = "#2965f1"; k.fillRect(0, -60, 60, 120); txt(k, "3", 0, 2, 54, "#fff"); });
+  cut(590, 64, 0.2, 80, 80, circ(38), (k) => { fill(k, 60, 60, "#fff"); k.fillStyle = "#ffc83d"; k.beginPath(); k.arc(0, -6, 17, 0, 7); k.fill(); k.fillRect(-9, 8, 18, 10); k.fillStyle = "#555"; k.fillRect(-9, 20, 18, 5); });
+  // Row 2
+  cut(92, 168, 0.1, 150, 96, rr(150, 96, 12), (k) => {
+    fill(k, 90, 60, "#0e1726"); k.fillStyle = "#1f2c44"; k.fillRect(-75, -48, 150, 18);
+    ["#ff5f57", "#febc2e", "#28c840"].forEach((c, i) => { k.fillStyle = c; k.beginPath(); k.arc(-62 + i * 14, -39, 4, 0, 7); k.fill(); });
+    txt(k, "I'm a developer.", 0, -6, 17, "#7ee8b4", "ui-monospace, Menlo, monospace", 700); txt(k, "Yes, I can fix it.", 0, 20, 17, "#f4f7ff", "ui-monospace, Menlo, monospace", 700);
+  });
+  cut(232, 172, -0.08, 112, 112, circ(52), (k) => {
+    fill(k, 60, 60, "#306998"); k.fillStyle = "#ffd43b"; k.beginPath(); k.roundRect(-4, -4, 46, 46, 18); k.fill(); k.beginPath(); k.roundRect(-42, -42, 46, 46, 18); k.fillStyle = "#4b8bbe"; k.fill();
+    k.fillStyle = "#fff"; k.beginPath(); k.arc(-22, -26, 4, 0, 7); k.fill(); k.beginPath(); k.arc(22, 26, 4, 0, 7); k.fill();
+  });
+  cut(352, 168, 0.12, 100, 100, (k) => { k.save(); k.rotate(Math.PI / 4); k.roundRect(-36, -36, 72, 72, 12); k.restore(); }, (k) => {
+    fill(k, 80, 80, "#f05133"); k.strokeStyle = "#fff"; k.lineWidth = 6; k.fillStyle = "#fff";
+    k.beginPath(); k.moveTo(-10, -22); k.lineTo(-10, 22); k.moveTo(-10, -4); k.lineTo(16, -18); k.stroke();
+    [[-10, -22], [-10, 22], [16, -18]].forEach(([x, y]) => { k.beginPath(); k.arc(x, y, 8, 0, 7); k.fill(); });
+  });
+  cut(470, 166, -0.1, 120, 96, rr(120, 96, 14), (k) => {
+    fill(k, 80, 60, "#0c1a33"); txt(k, "CODE", 0, -28, 32, "#ee7a52"); txt(k, "SLEEP", 0, 4, 29, "#f4e6cf"); txt(k, "REPEAT", 0, 34, 29, "#ee7a52");
+  });
+  cut(575, 172, 0.1, 100, 100, circ(46), (k) => { fill(k, 60, 60, "#181717"); k.fillStyle = "#fff"; k.beginPath(); k.arc(0, 4, 26, 0, 7); k.fill(); k.beginPath(); k.moveTo(-24, -10); k.lineTo(-22, -34); k.lineTo(-6, -22); k.lineTo(6, -22); k.lineTo(22, -34); k.lineTo(24, -10); k.fill(); });
+  // Row 3
+  cut(70, 272, -0.12, 90, 90, circ(40), (k) => { fill(k, 60, 60, "#ee7a52"); k.fillStyle = "#fff"; k.beginPath(); k.roundRect(-20, -4, 34, 32, 6); k.fill(); k.lineWidth = 6; k.strokeStyle = "#fff"; k.beginPath(); k.arc(16, 12, 10, -1.2, 1.2); k.stroke(); k.lineWidth = 3.5; [-10, 3].forEach((x) => { k.beginPath(); k.moveTo(x, -8); k.quadraticCurveTo(x + 6, -18, x, -28); k.stroke(); }); });
+  cut(172, 270, 0.09, 112, 70, rr(112, 70, 14), (k) => { fill(k, 80, 60, "#fff8e1"); k.fillStyle = "#e03131"; k.fillRect(-60, -40, 120, 16); txt(k, "BUG FREE*", 0, -32, 12, "#fff", "system-ui, sans-serif", 800); txt(k, "*almost", 0, 6, 28, "#0c1a33", "Georgia, serif", 700); txt(k, "ask me how", 0, 28, 13, "#555", "system-ui, sans-serif", 700); });
+  cut(272, 276, -0.14, 90, 90, circ(41), (k) => { fill(k, 60, 60, "#d63c3c"); k.fillStyle = "#fff"; k.fillRect(-14, -8, 28, 22); k.beginPath(); k.arc(0, -10, 14, Math.PI, 0); k.fill(); txt(k, "404", 0, 3, 18, "#d63c3c"); });
+  cut(378, 276, 0.1, 100, 100, rr(100, 100, 50), (k) => { fill(k, 60, 60, "#fff"); k.fillStyle = "#2f5bea"; k.fillRect(-40, -22, 80, 52); k.beginPath(); k.ellipse(0, -22, 40, 14, 0, 0, 7); k.fillStyle = "#6c8cf5"; k.fill(); k.beginPath(); k.ellipse(0, 30, 40, 14, 0, 0, 7); k.fillStyle = "#2f5bea"; k.fill(); txt(k, "SQL", 0, 8, 22, "#fff"); });
+  cut(486, 276, -0.07, 120, 56, rr(120, 56, 28), (k) => { fill(k, 80, 40, "#86d0b3"); txt(k, "Hello, World!", 0, 2, 16, "#0c1a33", "system-ui, sans-serif", 800); });
+  cut(590, 280, 0.15, 84, 84, circ(40), (k) => { fill(k, 60, 60, "#0c1a33"); txt(k, "</>", 0, 3, 32, "#86d0b3", "ui-monospace, Menlo, monospace", 800); });
+  // Row 4
+  cut(100, 360, 0.08, 140, 56, rr(140, 56, 12), (k) => { fill(k, 80, 40, "#0f1115"); txt(k, "Dev", -40, 2, 22, "#fff"); k.fillStyle = "#ffb300"; k.fillRect(-10, -20, 80, 40); txt(k, "eloper", 30, 2, 20, "#111"); });
+  cut(222, 364, -0.1, 96, 96, circ(44), (k) => { fill(k, 60, 60, "#3d4b6b"); k.fillStyle = "#fff"; k.beginPath(); for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; k.save(); k.rotate(a); k.roundRect(-6, -40, 12, 18, 3); k.restore(); } k.fill(); k.beginPath(); k.arc(0, 0, 26, 0, 7); k.fill(); k.fillStyle = "#3d4b6b"; k.beginPath(); k.arc(0, 0, 11, 0, 7); k.fill(); });
+  cut(332, 362, 0.1, 150, 56, rr(150, 56, 14), (k) => { fill(k, 100, 40, "#fff"); txt(k, "code. build. debug.", 0, 2, 16, "#0c1a33", "ui-monospace, Menlo, monospace", 800); });
+  cut(456, 366, -0.12, 96, 80, shield, (k) => { fill(k, 60, 60, "#dea584"); txt(k, "Rs", 0, 2, 38, "#2b1a12"); });
+  cut(548, 366, 0.14, 74, 74, (k) => star4(k, 40), (k) => { fill(k, 60, 60, "#ffd43b"); });
+  cut(612, 330, -0.2, 54, 54, (k) => star4(k, 28), (k) => { fill(k, 60, 60, "#ff8fab"); });
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
   return tex;
 }
 
@@ -137,12 +153,13 @@ export default function CharacterScene() {
 
     // laptop (back faces camera, covered in stickers)
     const laptop = new THREE.Group();
-    laptop.position.set(0, -0.86, 0.2);
+    laptop.position.set(0, -0.86, 0.35);
+    laptop.scale.setScalar(0.9);
     root.add(laptop);
-    add(laptop, new THREE.BoxGeometry(2.3, 0.06, 1.3), mat("#aab3c2", 0.35), 0, 0.03, 0.05);
+    add(laptop, new THREE.BoxGeometry(2.3, 0.06, 1.3), mat("#2a2e38", 0.35), 0, 0.03, 0.05);
     const tex = stickerTexture();
     disposables.push(tex);
-    const lidSide = mat("#aab3c2", 0.35);
+    const lidSide = mat("#1a1d24", 0.35);
     const lidFace = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4, metalness: 0.05 });
     disposables.push(lidFace);
     const lidGeo = new THREE.BoxGeometry(2.3, 1.45, 0.05);
@@ -150,21 +167,21 @@ export default function CharacterScene() {
     disposables.push(lidGeo);
     const lid = new THREE.Mesh(lidGeo, [lidSide, lidSide, lidSide, lidSide, lidFace, lidSide]);
     lid.position.set(0, 0.05, 0.7);
-    lid.rotation.x = -0.28;
+    lid.rotation.x = -0.42;
     laptop.add(lid);
 
     // character: Ahmed's own 3D-style portrait standing behind the laptop
     const hero = new THREE.Group();
     hero.position.set(0, 0, -0.45);
     root.add(hero);
-    const portraitH = 3.5;
+    const portraitH = 2.9;
     const portraitW = portraitH * HIM_ASPECT;
     const portraitMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: 0.02 });
     disposables.push(portraitMat);
     const portraitGeo = new THREE.PlaneGeometry(portraitW, portraitH);
     disposables.push(portraitGeo);
     const portrait = new THREE.Mesh(portraitGeo, portraitMat);
-    portrait.position.set(0, -0.55 + portraitH / 2, 0);
+    portrait.position.set(0, -0.5 + portraitH / 2, 0);
     hero.add(portrait);
     new THREE.TextureLoader().load(HIM_SRC, (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
