@@ -27,15 +27,19 @@ pub struct AppState {
     pub received: Arc<AtomicU64>,
     write_lock: Arc<Mutex<()>>,
     contact_email: Arc<str>,
+    /// Also write each accepted message to the log (useful on hosts without disk).
+    log_messages: bool,
 }
 
 impl AppState {
     pub fn new(inbox_path: Option<String>, contact_email: String) -> Self {
+        let log_messages = std::env::var("LOG_MESSAGES").map(|v| v == "true").unwrap_or(false);
         Self {
             inbox_path: inbox_path.map(Into::into),
             received: Arc::new(AtomicU64::new(0)),
             write_lock: Arc::new(Mutex::new(())),
             contact_email: contact_email.into(),
+            log_messages,
         }
     }
 }
@@ -124,6 +128,15 @@ async fn contact(State(s): State<AppState>, payload: Result<Json<ContactRequest>
 
     s.received.fetch_add(1, Ordering::Relaxed);
     tracing::info!(from = %req.email.trim(), "contact message accepted");
+    if s.log_messages {
+        tracing::info!(
+            name = %req.name.trim(),
+            email = %req.email.trim(),
+            subject = %req.subject.trim(),
+            message = %req.message.trim(),
+            "contact message content"
+        );
+    }
 
     if let Some(path) = &s.inbox_path {
         let line = json!({
