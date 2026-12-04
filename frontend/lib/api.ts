@@ -26,7 +26,8 @@ export type Project = {
 const API_URL = process.env.API_URL ?? "http://localhost:8080";
 
 async function get<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_URL}${path}`, { cache: "no-store" });
+  const cache = process.env.STATIC_EXPORT === "true" ? "force-cache" : "no-store";
+  const res = await fetch(`${API_URL}${path}`, { cache });
   if (!res.ok) throw new Error(`API ${path} failed with ${res.status}`);
   return res.json() as Promise<T>;
 }
