@@ -174,7 +174,7 @@ export default function CharacterScene() {
     const hero = new THREE.Group();
     hero.position.set(0, 0, -0.45);
     root.add(hero);
-    const portraitH = 2.9;
+    const portraitH = 2.8;
     const portraitW = portraitH * HIM_ASPECT;
     const portraitMat = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: 0.02 });
     disposables.push(portraitMat);
