@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/1-hero.png" alt="Ahmed Salama portfolio" width="860"/>
+<img src="docs/1-hero.png" alt="Ahmed Salama portfolio: hero with a 3D character at a sticker-covered laptop" width="860"/>
 
 # Ahmed Salama | Full-Stack Portfolio
 
@@ -14,6 +14,9 @@ Next.js on the front, Rust on the back, one command to run both.
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![three.js](https://img.shields.io/badge/three.js-3D-000000?style=flat-square&logo=threedotjs&logoColor=white)
+![Motion](https://img.shields.io/badge/Motion-animations-FF0088?style=flat-square)
 ![Rust](https://img.shields.io/badge/Rust-stable-DEA584?style=flat-square&logo=rust&logoColor=black)
 ![Axum](https://img.shields.io/badge/Axum-0.7-8A2BE2?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-compose-2496ED?style=flat-square&logo=docker&logoColor=white)
@@ -62,7 +65,7 @@ This repository is the portfolio I use to show how I build and ship an app end t
   <tr>
     <td width="68%" align="center">
       <b>Desktop</b><br/><br/>
-      <img src="docs/2-full-page.png" alt="Full page on desktop"/>
+      <img src="docs/2-full-page.png" alt="Full page on desktop, mint and navy design"/>
     </td>
     <td width="32%" align="center" valign="top">
       <b>Mobile</b><br/><br/>
@@ -75,14 +78,15 @@ This repository is the portfolio I use to show how I build and ship an app end t
 
 <div align="center">
 
-[![Tech](https://skillicons.dev/icons?i=nextjs,react,ts,rust,docker,github,githubactions,git&theme=dark)](https://skillicons.dev)
+[![Tech](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,threejs,rust,docker,github,githubactions,git&theme=dark)](https://skillicons.dev)
 
 </div>
 
 | Layer | Technology | Why |
 | --- | --- | --- |
 | Front end | **Next.js 16** (App Router), **React 19**, **TypeScript** | Server components fetch data on the server, strict types end to end |
-| Styling | Plain CSS with variables | No runtime cost, easy to read, fully responsive |
+| Styling | **Tailwind CSS 4** | Utility classes, a small mint, navy and cobalt palette, fully responsive |
+| 3D and motion | **three.js**, **Motion** | A 3D hero character with a sticker laptop, plus intro and click animations. It pauses off screen and respects reduced motion |
 | Back end | **Rust**, **Axum 0.7**, **Tokio**, **Serde** | Fast, memory safe, small container |
 | Testing | `cargo test`, `tower::ServiceExt::oneshot` | API tests run in process, no network needed |
 | Delivery | **Docker Compose**, **GitHub Actions** | One command to run, every push is checked |
@@ -290,7 +294,7 @@ ahmed-portfolio/
 │   └── Dockerfile
 ├── frontend/                 Next.js app (App Router)
 │   ├── app/                  layout, page, global CSS
-│   ├── components/           ContactForm (client component)
+│   ├── components/           ContactForm, 3D hero scene (three.js), Motion helpers
 │   ├── lib/api.ts            typed API client
 │   └── Dockerfile
 ├── docs/                     screenshots used in this README
@@ -309,6 +313,7 @@ ahmed-portfolio/
 | Honeypot field instead of a captcha | No third-party scripts, no friction for real people |
 | Request body limit of 32 KB | Cheap protection against oversized payloads |
 | Non-root user in the Docker image | Safer default |
+| The 3D hero is loaded on demand and stops rendering off screen | Keeps first load and phones fast, and honors `prefers-reduced-motion` |
 | Next.js proxies `/api/*` | The browser sees one origin, so no CORS setup is needed in production |
 
 ## 🗺 Roadmap
@@ -317,6 +322,7 @@ ahmed-portfolio/
 - [x] Next.js front end, responsive
 - [x] Docker Compose and CI
 - [x] Live deployment
+- [x] Redesign with Tailwind, three.js and Motion
 - [ ] Send contact messages by email
 - [ ] Add an English and Arabic language switch
 - [ ] Add case studies for my private projects
