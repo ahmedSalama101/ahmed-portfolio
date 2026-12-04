@@ -1,0 +1,29 @@
+services:
+  backend:
+    build: ./backend
+    environment:
+      PORT: "8080"
+      ALLOWED_ORIGINS: "http://localhost:3000"
+      CONTACT_EMAIL: "${CONTACT_EMAIL:-ahmedbondok0@gmail.com}"
+      INBOX_FILE: /data/inbox.jsonl
+    volumes:
+      - inbox:/data
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        API_URL: http://backend:8080
+    environment:
+      API_URL: http://backend:8080
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  inbox:
