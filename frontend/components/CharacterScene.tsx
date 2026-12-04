@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { animate } from "motion/react";
 import { HIM_ASPECT, HIM_SRC } from "./himData";
+import { HAND_L_ASPECT, HAND_L_SRC, HAND_R_ASPECT, HAND_R_SRC } from "./handsData";
 
 /** Stylized toy-like 3D character: a developer flexing behind a sticker-covered laptop. */
 
@@ -169,6 +170,30 @@ export default function CharacterScene() {
     lid.position.set(0, 0.05, 0.7);
     lid.rotation.x = -0.42;
     laptop.add(lid);
+
+    // his two hands gripping the top edge of the lid (children of the lid so they tilt with it)
+    const handLoader = new THREE.TextureLoader();
+    const addHand = (src: string, aspect: number, x: number) => {
+      const hm = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: 0.02 });
+      disposables.push(hm);
+      const hh = 0.52;
+      const hg = new THREE.PlaneGeometry(hh * aspect, hh);
+      disposables.push(hg);
+      const hand = new THREE.Mesh(hg, hm);
+      hand.position.set(x, 1.47 - hh / 2, 0.045);
+      lid.add(hand);
+      handLoader.load(src, (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 4;
+        hm.map = t;
+        hm.needsUpdate = true;
+        disposables.push(t);
+        if (reduce) renderer.render(scene, camera);
+      });
+      return hand;
+    };
+    addHand(HAND_L_SRC, HAND_L_ASPECT, -0.78);
+    addHand(HAND_R_SRC, HAND_R_ASPECT, 0.78);
 
     // character: Ahmed's own 3D-style portrait standing behind the laptop
     const hero = new THREE.Group();
