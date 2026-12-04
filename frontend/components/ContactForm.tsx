@@ -9,6 +9,9 @@ type Status = "idle" | "sending" | "sent" | "error";
 // In static hosting (GitHub Pages) set NEXT_PUBLIC_API_BASE to a hosted API,
 // or leave NEXT_PUBLIC_STATIC_MODE=true to show a mailto fallback instead.
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
+// Public Web3Forms access key. It can only deliver to the owner's inbox.
+// Web3Forms blocks server-to-server calls on its free plan, so the browser sends it.
+const WEB3FORMS_KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY ?? "4a4be7c5-dc3f-4fbe-9bfc-93ea2ecc273f";
 const NO_API = process.env.NEXT_PUBLIC_STATIC_MODE === "true" && !API_BASE;
 
 export default function ContactForm({ email }: { email: string }) {
@@ -44,6 +47,26 @@ export default function ContactForm({ email }: { email: string }) {
       });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
+        // Validated by the API. Now deliver it to the owner's inbox.
+        if (!String(data.website ?? "").trim()) {
+          const mail = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              from_name: "Portfolio contact form",
+              name: data.name,
+              email: data.email,
+              replyto: data.email,
+              subject: `[Portfolio] ${String(data.subject ?? "").trim() || "New message"} (from ${data.name})`,
+              message: data.message,
+            }),
+          });
+          const mailBody = await mail.json().catch(() => ({}));
+          if (!mail.ok || mailBody.success === false) {
+            throw new Error("Your message could not be delivered. Please email me directly.");
+          }
+        }
         setStatus("sent");
         setNotice(body.message ?? "Thanks, your message was sent.");
         form.reset();
