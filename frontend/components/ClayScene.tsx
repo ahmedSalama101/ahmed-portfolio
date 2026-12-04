@@ -112,5 +112,5 @@ export default function ClayScene() {
     };
   }, []);
 
-  return <div ref={host} className="clay-canvas" />;
+  return <div ref={host} className="size-full min-w-0 [&_canvas]:block" />;
 }
