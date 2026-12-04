@@ -1,8 +1,6 @@
 import ContactForm from "@/components/ContactForm";
 import { loadPortfolio } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
-
 export default async function Home() {
   let data: Awaited<ReturnType<typeof loadPortfolio>>;
   try {
@@ -140,7 +138,7 @@ export default async function Home() {
               </p>
             </div>
             <div className="card">
-              <ContactForm />
+              <ContactForm email={profile.contact_email} />
             </div>
           </div>
         </section>
