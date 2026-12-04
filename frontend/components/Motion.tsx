@@ -51,9 +51,9 @@ export function HeroWords({ light, bold }: { light: string; bold: string }) {
       </span>
     );
   return (
-    <h1>
-      <span className="light">{light.split(" ").map((w, i) => word(w, i, 0.1))}</span>
-      <span className="bold">{bold.split(" ").map((w, i) => word(w, i, 0.4))}</span>
+    <h1 className="mb-6 text-[clamp(2.4rem,5.6vw,4.2rem)] leading-[1.08] tracking-[-0.015em]">
+      <span className="block font-light">{light.split(" ").map((w, i) => word(w, i, 0.1))}</span>
+      <span className="block font-extrabold">{bold.split(" ").map((w, i) => word(w, i, 0.4))}</span>
     </h1>
   );
 }
