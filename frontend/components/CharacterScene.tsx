@@ -296,7 +296,7 @@ export default function CharacterScene() {
       hero.position.y = -0.45 * (1 - Math.min(intro, 1.2)) + jump + breathe * 0.012;
       hero.scale.setScalar(0.9 + 0.1 * Math.min(intro, 1.1) + pump * 0.05);
       hero.rotation.y += (target.x * 0.3 - hero.rotation.y) * 0.08;
-      hero.rotation.x += (target.y * 0.12 - hero.rotation.x) * 0.08;
+      hero.rotation.x += (0.12 + target.y * 0.1 - hero.rotation.x) * 0.08;
       hero.rotation.z = Math.sin(t * 1.1) * 0.012 + pump * Math.sin(t * 40) * 0.03;
       root.rotation.y = target.x * 0.1;
       bubble.position.y = 2.45 + Math.sin(t * 1.4) * 0.06;
