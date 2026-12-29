@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/portfolio-vitrine-redesign\n      - feat/ahmed-3d-avatar
+      - main
     paths:
       - "frontend/vitrine/**"
       - ".github/workflows/vitrine-build.yml"
