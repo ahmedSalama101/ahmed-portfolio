@@ -7,7 +7,7 @@ if sys.byteorder!='little': raise SystemExit('Little-endian build machine requir
 if sys.argv[1:]: raise SystemExit('Usage: python build.py')
 source=root/'product.cpp'
 out=root.parent/'public'/'vitrine'/'generated'
-out.mkdir(exist_ok=True)
+out.mkdir(parents=True, exist_ok=True)
 for old in ['build.json','browser.json','PASS.json']:
     (out/old).unlink(missing_ok=True)
 if not source.exists(): raise SystemExit('Create product.cpp for the requested object first. Read SKILL.md.')
@@ -48,6 +48,6 @@ with tempfile.TemporaryDirectory(dir=root) as d:
 (out/'scene.js').write_text('window.VITRINE_SCENE='+encode(data)+';\n',encoding='utf8')
 report=dict(input=source.name,compiler=Path(cxx).name,build=data['build'],parts=sorted(ids),vertices=vertices,triangles=triangles)
 report['assets']=assets
-report['sources']={k:digest((root/k).read_bytes()) for k in ['product.cpp','views.json','engine/vitrine.hpp','engine/render.cpp','engine/viewer.js','native.py','build.py','public/vitrine/generated/scene.js']}
+report['sources']={k:digest((root/k).read_bytes()) for k in ['product.cpp','views.json','engine/vitrine.hpp','engine/render.cpp','engine/viewer.js','native.py','build.py','../public/vitrine/generated/scene.js']}
 (out/'build.json').write_text(json.dumps(report,indent=2),encoding='utf8')
 print(encode(report))
