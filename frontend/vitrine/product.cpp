@@ -1,4 +1,5 @@
 #include "engine/vitrine.hpp"
+#include <string>
 using namespace vitrine;
 
 // A hand-built, image-free character mesh. Every visible feature is generated
@@ -67,6 +68,11 @@ void product(Scene& s) {
     for(int i=0;i<12;i++)
       ellipsoid(s,("curl_"+std::to_string(i)).c_str(),curls[i],
                 {.115,.105,.105},i%3?hair:hairLight,.62,0,16,12);
+
+    // Forehead curls / hairline, layered over the upper face silhouette.
+    ellipsoid(s,"fringe_left",{-.29,1.34,.405},{.20,.12,.095},hair,.58,0,22,14);
+    ellipsoid(s,"fringe_center",{-.04,1.39,.435},{.20,.105,.085},hairLight,.58,0,22,14);
+    ellipsoid(s,"fringe_right",{.25,1.34,.405},{.19,.12,.09},hair,.58,0,22,14);
 
     // Brows, eyes, irises and catchlights. The slight asymmetry avoids a toy-like face.
     ellipsoid(s,"brow_left",{-.245,1.015,.405},{.18,.047,.055},hair,.72,0);
