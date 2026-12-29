@@ -28,8 +28,9 @@ jobs:
       - name: Publish generated runtime assets
         run: |
           mkdir -p frontend/public/vitrine/engine
-          cp frontend/vitrine/generated/scene.js frontend/public/vitrine/scene.js
-          cp frontend/vitrine/generated/hero.png frontend/public/vitrine/hero.png
+          cp frontend/public/vitrine/generated/scene.js frontend/public/vitrine/scene.js
+          cp frontend/public/vitrine/generated/hero.png frontend/public/vitrine/hero.png
+          cp frontend/public/vitrine/generated/build.json frontend/public/vitrine/build.json
           cp frontend/vitrine/engine/viewer.js frontend/public/vitrine/engine/viewer.js
           cp frontend/vitrine/generated/build.json frontend/public/vitrine/build.json
       - name: Commit generated assets
