@@ -1,6 +1,6 @@
 import ContactForm from "@/components/ContactForm";
+import VitrineScene from "@/components/VitrineScene";
 import { loadPortfolio } from "@/lib/api";
-import Clay from "@/components/Clay";
 import { HeroWords, Lift, Reveal } from "@/components/Motion";
 
 export default async function Home() {
@@ -9,151 +9,128 @@ export default async function Home() {
     data = await loadPortfolio();
   } catch {
     return (
-      <main className="mx-auto w-[min(1120px,90vw)] py-32">
-        <h1>Ahmed Salama</h1>
-        <p>The content service is not reachable right now. Please try again in a moment.</p>
+      <main className="error-shell">
+        <p className="eyebrow">AHMED SALAMA · PORTFOLIO</p>
+        <h1>Building thoughtful digital experiences.</h1>
+        <p>The content service is temporarily unavailable. Please try again shortly.</p>
       </main>
     );
   }
+
   const { profile, skills, projects } = data;
   const first = profile.name.split(" ")[0];
-  const skillCount = skills.reduce((n, g) => n + g.items.length, 0);
+  const skillCount = skills.reduce((n, group) => n + group.items.length, 0);
 
   return (
     <>
-      <header className="sticky top-0 z-10 bg-mint/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 w-[min(1120px,90vw)] items-center justify-center md:justify-between">
-          <a href="#top" className="hidden font-display text-lg font-bold md:block">{profile.name}</a>
-          <nav className="flex gap-3.5 text-[0.85rem] font-semibold md:gap-6 md:text-[0.95rem] [&_a:hover]:underline [&_a]:underline-offset-4">
-            <a href="#work">Work</a>
+      <header className="site-header">
+        <div className="site-header-inner">
+          <a href="#top" className="brand-mark" aria-label={profile.name + " home"}>
+            <span className="brand-symbol">A<span>.</span></span>
+            <span>{profile.name}</span>
+          </a>
+          <nav aria-label="Main navigation">
+            <a href="#work">Selected work</a>
             <a href="#about">About</a>
-            <a href="#skills">Skills</a>
-            <a href="#contact">Contact</a>
+            <a href="#skills">Expertise</a>
+            <a className="nav-contact" href="#contact">Let&apos;s talk <span aria-hidden="true">↗</span></a>
           </nav>
         </div>
       </header>
 
       <main id="top">
-        <section className="mx-auto grid w-[min(1120px,90vw)] grid-cols-1 items-center gap-6 pt-8 md:min-h-[min(calc(100svh-64px),760px)] md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:pt-6">
-          <div>
-            <HeroWords light={`Hello, I am ${first},`} bold="a self-taught full-stack developer" />
-            <p className="mb-7 max-w-[520px] text-xl font-semibold">{profile.summary}</p>
-            <div className="flex flex-wrap gap-2.5">
-              <a className="pill pill-solid" href="#contact">Get in touch</a>
-              <a className="pill" href="#work">See my work</a>
-              <a className="pill" href={profile.github} target="_blank" rel="noreferrer">GitHub</a>
-              <a className="pill" href={`mailto:${profile.contact_email}`}>Email</a>
+        <section className="hero-section page-width">
+          <div className="hero-copy">
+            <p className="eyebrow"><span className="eyebrow-line" /> SOFTWARE DEVELOPER · EGYPT</p>
+            <HeroWords light={`Hello, I'm ${first}.`} bold="I build for the web, and beyond." />
+            <p className="hero-summary">{profile.summary}</p>
+            <div className="hero-actions">
+              <a className="button button-primary" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
+              <a className="button button-quiet" href="#contact">Get in touch <span aria-hidden="true">↗</span></a>
             </div>
-            <p className="mt-5 text-[0.95rem] text-ink-soft">{profile.location}</p>
+            <div className="hero-meta">
+              <span>{profile.location}</span>
+              <span className="meta-separator" />
+              <a href={profile.github} target="_blank" rel="noreferrer">GitHub profile ↗</a>
+            </div>
           </div>
-          <div className="flex h-80 min-w-0 self-end overflow-hidden md:h-[min(520px,62vh)]" aria-hidden="true">
-            <Clay />
+          <div className="hero-visual">
+            <div className="visual-topline"><span>INTERACTIVE STUDY</span><span>01 / 03</span></div>
+            <VitrineScene />
+            <div className="visual-caption"><span>VITRINE / PROCEDURAL 3D</span><span>DRAG TO EXPLORE</span></div>
           </div>
+          <div className="hero-index" aria-hidden="true">01</div>
         </section>
 
-        <Reveal><section className="mx-auto mt-10 grid w-[min(1120px,90vw)] grid-cols-2 border-y-[1.5px] border-ink md:grid-cols-4 [&>div]:flex [&>div]:flex-col [&>div]:gap-1 [&>div]:border-ink [&>div]:px-5 [&>div]:py-6 [&>div:nth-child(odd)]:border-r-[1.5px] md:[&>div:not(:last-child)]:border-r-[1.5px] [&>div:nth-child(-n+2)]:border-b-[1.5px] md:[&>div]:border-b-0 [&_strong]:font-display [&_strong]:text-[clamp(1.5rem,3vw,2.2rem)] [&_strong]:font-extrabold [&_strong]:leading-tight [&_span]:text-[0.92rem] [&_span]:font-semibold [&_span]:text-ink-soft">
-          <div><strong>{projects.length}</strong><span>projects to explore</span></div>
-          <div><strong>{skillCount}+</strong><span>tools and technologies</span></div>
-          <div><strong>2</strong><span>courses finished: Harvard CS50 and MIT web.lab</span></div>
-          <div><strong>Rust + Next.js</strong><span>this site&apos;s own stack</span></div>
-        </section></Reveal>
+        <section className="metrics page-width" aria-label="Portfolio overview">
+          <div><strong>{projects.length.toString().padStart(2, "0")}</strong><span>Selected projects</span></div>
+          <div><strong>{skillCount.toString().padStart(2, "0")}+</strong><span>Tools & technologies</span></div>
+          <div><strong>CS50</strong><span>Harvard coursework</span></div>
+          <div><strong>01</strong><span>Curiosity-driven builder</span></div>
+        </section>
 
-        <section id="work" className="mx-auto w-[min(1120px,90vw)] pt-14 md:pt-20">
-          <Reveal><h2 className="mb-7 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight">Projects</h2></Reveal>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5 [&>div]:h-full">
-            {projects.map((p, i) => (
-              <Lift key={p.slug}><article className="card flex h-full flex-col gap-2 rounded-[28px] p-7">
-                <p className="mb-2 flex justify-between text-xs font-bold tracking-widest text-ink-soft uppercase">
-                  <span>{String(i + 1).padStart(2, "0")}</span>
-                  <span>{p.visibility === "public" ? "Open source" : "Private project"}</span>
-                </p>
-                <h3 className="text-2xl font-bold">{p.name}</h3>
-                <p className="m-0 font-bold text-cobalt">{p.kind}</p>
-                <p className="mt-1 mb-3">{p.description}</p>
-                <ul className="tags">
-                  {p.stack.map((s) => (
-                    <li key={s}>{s}</li>
-                  ))}
-                </ul>
-                {p.repo_url && (
-                  <a className="pill pill-solid mt-auto self-start" href={p.repo_url} target="_blank" rel="noreferrer">
-                    View source
-                  </a>
-                )}
-              </article></Lift>
+        <section id="work" className="section page-width">
+          <Reveal>
+            <div className="section-heading">
+              <div><p className="eyebrow">A FEW THINGS I'VE MADE</p><h2>Selected work<span className="accent-dot">.</span></h2></div>
+              <p className="section-aside">A selection of projects, experiments and ideas brought to life through code.</p>
+            </div>
+          </Reveal>
+          <div className="project-grid">
+            {projects.map((project, index) => (
+              <Lift key={project.slug}>
+                <article className="project-card">
+                  <div className="project-card-top"><span>PROJECT / {String(index + 1).padStart(2, "0")}</span><span>{project.visibility === "public" ? "OPEN SOURCE ↗" : "PRIVATE"}</span></div>
+                  <div className="project-monogram" aria-hidden="true">{project.name.slice(0, 1).toUpperCase()}</div>
+                  <div className="project-content">
+                    <p className="project-kind">{project.kind}</p>
+                    <h3>{project.name}</h3>
+                    <p className="project-description">{project.description}</p>
+                    <ul className="project-tags">{project.stack.map((item) => <li key={item}>{item}</li>)}</ul>
+                    {project.repo_url && <a className="text-link" href={project.repo_url} target="_blank" rel="noreferrer">Explore repository <span aria-hidden="true">↗</span></a>}
+                  </div>
+                </article>
+              </Lift>
             ))}
           </div>
         </section>
 
-        <section id="about" className="mx-auto w-[min(1120px,90vw)] pt-14 md:pt-20">
-          <Reveal><h2 className="mb-7 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight">About me</h2></Reveal>
-          <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2">
-            <div>
-              <ul className="m-0 list-none p-0 [&>li]:border-t-[1.5px] [&>li]:border-ink [&>li]:py-4 [&>li]:text-lg [&>li]:font-semibold [&>li:last-child]:border-b-[1.5px]">
-                {profile.highlights.map((h) => (
-                  <li key={h}>{h}</li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h3 className="mt-5 mb-2.5 text-lg font-bold first:mt-0">How I work</h3>
-              <ul className="tags">
-                {profile.strengths.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ul>
-              <h3 className="mt-5 mb-2.5 text-lg font-bold first:mt-0">Learning</h3>
-              <ul className="m-0 list-none p-0 [&_li]:mb-1.5 [&_strong]:mr-1.5">
-                {profile.learning.map((l) => (
-                  <li key={l.name}>
-                    <strong>{l.provider}</strong> {l.name}
-                  </li>
-                ))}
-              </ul>
+        <section id="about" className="section about-section">
+          <div className="page-width">
+            <Reveal><div className="section-heading"><div><p className="eyebrow">A LITTLE ABOUT ME</p><h2>More than<br />just code<span className="accent-dot">.</span></h2></div><p className="section-aside">I enjoy understanding how things work, finding the right abstractions, and turning complex ideas into useful products.</p></div></Reveal>
+            <div className="about-grid">
+              <div className="about-statement"><span className="quote-mark">“</span><p>{profile.summary}</p></div>
+              <div className="about-details">
+                <h3>What shapes my work</h3>
+                <ul className="highlight-list">{profile.highlights.map((item) => <li key={item}><span>↗</span>{item}</li>)}</ul>
+                <h3>How I work</h3>
+                <ul className="project-tags">{profile.strengths.map((item) => <li key={item}>{item}</li>)}</ul>
+                <h3>Currently learning</h3>
+                <ul className="learning-list">{profile.learning.map((item) => <li key={item.name}><strong>{item.provider}</strong><span>{item.name}</span></li>)}</ul>
+              </div>
             </div>
           </div>
         </section>
 
-        <section id="skills" className="mx-auto w-[min(1120px,90vw)] pt-14 md:pt-20">
-          <Reveal><h2 className="mb-7 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight">Skills</h2></Reveal>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4">
-            {skills.map((g) => (
-              <div className="card" key={g.category}>
-                <h3 className="mb-2.5 text-xl font-bold">{g.category}</h3>
-                <ul className="tags">
-                  {g.items.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+        <section id="skills" className="section page-width">
+          <Reveal><div className="section-heading"><div><p className="eyebrow">TOOLS OF THE TRADE</p><h2>My toolkit<span className="accent-dot">.</span></h2></div><p className="section-aside">Technologies I use to design, build, ship and keep learning.</p></div></Reveal>
+          <div className="skills-grid">
+            {skills.map((group, index) => <article className="skill-card" key={group.category}><span className="skill-index">{String(index + 1).padStart(2, "0")}</span><h3>{group.category}</h3><ul className="project-tags">{group.items.map((item) => <li key={item}>{item}</li>)}</ul></article>)}
           </div>
         </section>
 
-        <section id="contact" className="mx-auto w-[min(1120px,90vw)] pt-14 md:pt-20">
-          <Reveal><h2 className="mb-7 text-[clamp(1.8rem,4vw,2.6rem)] font-extrabold tracking-tight">Get in touch</h2></Reveal>
-          <div className="grid grid-cols-1 items-start gap-7 md:grid-cols-2">
-            <div>
-              <p className="mb-7 max-w-[520px] text-xl font-semibold">
-                Hiring, or just want to talk about a role? Send a message and I will reply as soon as I can.
-              </p>
-              <div className="flex flex-wrap gap-2.5">
-                <a className="pill pill-solid" href={`mailto:${profile.contact_email}`}>{profile.contact_email}</a>
-                <a className="pill" href={profile.github} target="_blank" rel="noreferrer">github.com/ahmedSalama101</a>
-              </div>
-            </div>
-            <div className="card">
-              <ContactForm email={profile.contact_email} />
+        <section id="contact" className="contact-section">
+          <div className="page-width">
+            <Reveal><p className="eyebrow">HAVE A GOOD ONE IN MIND?</p><h2>Let&apos;s make<br />something matter<span className="accent-dot">.</span></h2></Reveal>
+            <div className="contact-grid">
+              <div><p className="contact-intro">Have a project, an opportunity, or just want to exchange ideas? My inbox is open.</p><a className="contact-email" href={`mailto:${profile.contact_email}`}>{profile.contact_email} ↗</a><a className="contact-github" href={profile.github} target="_blank" rel="noreferrer">Find me on GitHub ↗</a></div>
+              <div className="contact-form-wrap"><ContactForm email={profile.contact_email} /></div>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="mt-20 border-t-[1.5px] border-ink py-7 text-sm font-semibold">
-        <div className="mx-auto w-[min(1120px,90vw)]">
-          <p>&copy; {new Date().getFullYear()} {profile.name}. Built with Next.js and Rust.</p>
-        </div>
-      </footer>
+      <footer className="site-footer"><div className="page-width"><a className="brand-mark" href="#top"><span className="brand-symbol">A<span>.</span></span><span>{profile.name}</span></a><p>Designed with intent. Built with code.</p><span>© {new Date().getFullYear()} {profile.name}</span></div></footer>
     </>
   );
 }

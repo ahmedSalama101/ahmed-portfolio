@@ -1,0 +1,4 @@
+{
+  "hero": { "size": [1000, 1000], "yaw": 0.35, "pitch": -0.18, "distance": 3.8 },
+  "detail": { "size": [768, 768], "yaw": -0.72, "pitch": 0.24, "distance": 3.5 }
+}
