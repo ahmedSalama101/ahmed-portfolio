@@ -1,18 +1,68 @@
 {
   "input": "product.cpp",
   "compiler": "c++",
-  "build": "ff9d25ca48d6fad3",
+  "build": "10199903099eabb1",
   "parts": [
-    "core",
-    "halo",
-    "orbit_inner",
-    "orbit_outer"
+    "brow_left",
+    "brow_right",
+    "cheek_left",
+    "cheek_right",
+    "chin_highlight",
+    "curl_0",
+    "curl_1",
+    "curl_10",
+    "curl_11",
+    "curl_2",
+    "curl_3",
+    "curl_4",
+    "curl_5",
+    "curl_6",
+    "curl_7",
+    "curl_8",
+    "curl_9",
+    "eye_left",
+    "eye_right",
+    "fringe_center",
+    "fringe_left",
+    "fringe_right",
+    "glint_left",
+    "glint_right",
+    "hair_back",
+    "hair_cap",
+    "head",
+    "iris_left",
+    "iris_right",
+    "left_ear",
+    "left_ear_inner",
+    "left_lapel",
+    "lower_lip",
+    "neck",
+    "nose_bridge",
+    "nose_tip",
+    "nostril_left",
+    "nostril_right",
+    "pupil_left",
+    "pupil_right",
+    "right_ear",
+    "right_ear_inner",
+    "right_lapel",
+    "scarf_back",
+    "scarf_fold_a",
+    "scarf_fold_b",
+    "scarf_left",
+    "scarf_pattern_1",
+    "scarf_pattern_2",
+    "scarf_right",
+    "scarf_rust_detail",
+    "smile_opening",
+    "torso",
+    "upper_lip"
   ],
-  "vertices": 8408,
-  "triangles": 15872,
+  "vertices": 29924,
+  "triangles": 54936,
   "assets": {
     "hero.png": {
-      "sha256": "c98f29ec1bef71006b13111cdaf10b235cfbd7eafcf00cc2cd60b6fcc709c1c8",
+      "sha256": "4ad1d7c2f0afec7d29472f96127089df02aa1fb87e5796fc2793a950475fba30",
       "size": [
         1000,
         1000
@@ -21,7 +71,7 @@
       "renderer": "engine/render.cpp"
     },
     "detail.png": {
-      "sha256": "93457bed7a63c38ae12d9691b45957a59e36866076a6aa84a32eb4ae6c3726d0",
+      "sha256": "5025e7d55591573d065bb9252eb88d56b7d4e9e8dfe54eacae73a43c3cecceb3",
       "size": [
         768,
         768
@@ -31,13 +81,13 @@
     }
   },
   "sources": {
-    "product.cpp": "7e0699b75c2b683ada787bcb09cb8bd8b654169345820a3a77bc83bd62e8e54e",
+    "product.cpp": "bebb8017e76d342ff5bfd21cbb3128e235e46adcbc8fc09debb31c8a9fb343a8",
     "views.json": "0f4ec1cec8ed718f318288a82a20388e86921c127b317f56ecaa885fb8c2bf81",
     "engine/vitrine.hpp": "d4f56e009a254c13ba5a854d8ee77a262235da5d1712e47216dedd999a62f015",
     "engine/render.cpp": "4258415f5a285d432323ed4ac6edd838ac533b136149ef9c7b67fc5114eacad6",
     "engine/viewer.js": "61c2559c8ee1759736fcc52a602f624acd814f5d0cb4e89c1cbbf17781173071",
     "native.py": "9af12500b053729b7ce5340bdb24011b9900c8768e6574a23ac7de53fc73a80f",
     "build.py": "e89496beb399788da9be7c15ec305b112672bbd2aee2904b7ca2a85d13018991",
-    "../public/vitrine/generated/scene.js": "06f69ea32465b04d3784d422504ff51c825f17f8bf4034912356f0a1bf516371"
+    "../public/vitrine/generated/scene.js": "8c46b72b41b4ec4f45e036e24a5d696867fdec28e3378b82472780df4cd9edfd"
   }
 }
