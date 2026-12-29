@@ -55,9 +55,9 @@ export default async function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <div className="visual-topline"><span>INTERACTIVE STUDY</span><span>01 / 03</span></div>
+            <div className="visual-topline"><span>THE DEVELOPER / IN 3D</span><span>01 / 03</span></div>
             <VitrineScene />
-            <div className="visual-caption"><span>VITRINE / PROCEDURAL 3D</span><span>DRAG TO EXPLORE</span></div>
+            <div className="visual-caption"><span>AHMED SALAMA / 3D AVATAR</span><span>DRAG TO ROTATE</span></div>
           </div>
           <div className="hero-index" aria-hidden="true">01</div>
         </section>
