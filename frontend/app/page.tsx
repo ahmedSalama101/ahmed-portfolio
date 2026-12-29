@@ -1,5 +1,5 @@
 import ContactForm from "@/components/ContactForm";
-import VitrineScene from "@/components/VitrineScene";
+import Clay from "@/components/Clay";
 import { loadPortfolio } from "@/lib/api";
 import { HeroWords, Lift, Reveal } from "@/components/Motion";
 
@@ -55,9 +55,9 @@ export default async function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <div className="visual-topline"><span>THE DEVELOPER / IN 3D</span><span>01 / 03</span></div>
-            <VitrineScene />
-            <div className="visual-caption"><span>AHMED SALAMA / 3D AVATAR</span><span>DRAG TO ROTATE</span></div>
+            <div className="visual-topline"><span>THE DEVELOPER / ORIGINAL 3D CHARACTER</span><span>01 / 03</span></div>
+            <Clay />
+            <div className="visual-caption"><span>AHMED AT WORK / 3D CHARACTER</span><span>TAP TO FLEX</span></div>
           </div>
           <div className="hero-index" aria-hidden="true">01</div>
         </section>
