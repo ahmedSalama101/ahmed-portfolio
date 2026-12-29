@@ -140,6 +140,8 @@ export default function CharacterScene() {
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.75 : 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -159,19 +161,20 @@ export default function CharacterScene() {
     };
 
     const skin = mat("#e2ae86", 0.6);
-    const hoodie = mat("#2f5bea", 0.7);
-    const hoodieDark = mat("#1f3fb5", 0.7);
+    const hoodie = mat("#24263d", 0.78);
+    const hoodieDark = mat("#171a2b", 0.8);
     const hairM = mat("#1b1a2b", 0.5);
-    const navy = mat("#0c1a33", 0.4);
+    const navy = mat("#111827", 0.42);
     const white = mat("#ffffff", 0.4);
-    const mint = mat("#b9f0d8", 0.45);
+    const mint = mat("#64e5d1", 0.42);
 
     const root = new THREE.Group();
     scene.add(root);
 
     // desk
-    const desk = mat("#f3e3c8", 0.7);
+    const desk = mat("#171c2a", 0.62);
     add(root, new THREE.BoxGeometry(3.7, 0.16, 1.9), desk, 0, -0.96, 0.1);
+    add(root, new THREE.BoxGeometry(3.76, 0.025, 1.94), mat("#9b8cff", 0.32), 0, -0.875, 0.1);
     add(root, new THREE.BoxGeometry(0.18, 0.9, 0.18), mat("#d8c4a0"), -1.6, -1.45, 0.7);
     add(root, new THREE.BoxGeometry(0.18, 0.9, 0.18), mat("#d8c4a0"), 1.6, -1.45, 0.7);
 
@@ -249,6 +252,69 @@ export default function CharacterScene() {
     const portrait = new THREE.Mesh(portraitGeo, portraitMat);
     portrait.position.set(0, -0.5 + portraitH / 2, 0);
     hero.add(portrait);
+
+    // Vitrine-inspired studio stage: layered depth, restrained luminous geometry,
+    // and procedural interface details around the original character portrait.
+    const stage = new THREE.Group();
+    stage.position.set(0, 0.58, -0.78);
+    root.add(stage);
+    const haloMat = new THREE.MeshStandardMaterial({
+      color: "#9b8cff", emissive: "#6f5cff", emissiveIntensity: 0.34,
+      metalness: 0.58, roughness: 0.32, transparent: true, opacity: 0.72
+    });
+    disposables.push(haloMat);
+    const halo = add(stage, new THREE.TorusGeometry(1.58, 0.012, 10, 120), haloMat, 0, 0, 0);
+    halo.rotation.z = -0.12;
+    const haloInnerMat = new THREE.MeshStandardMaterial({
+      color: "#64e5d1", emissive: "#2ccbb6", emissiveIntensity: 0.22,
+      metalness: 0.42, roughness: 0.38, transparent: true, opacity: 0.46
+    });
+    disposables.push(haloInnerMat);
+    const haloInner = add(stage, new THREE.TorusGeometry(1.38, 0.006, 8, 120), haloInnerMat, 0, 0, -0.025);
+    haloInner.rotation.z = 0.22;
+
+    // Floating code panels are real shallow 3D objects, not flat page overlays.
+    const panelMat = new THREE.MeshStandardMaterial({
+      color: "#171d2b", metalness: 0.42, roughness: 0.38,
+      emissive: "#252044", emissiveIntensity: 0.22
+    });
+    const panelEdgeMat = new THREE.MeshStandardMaterial({
+      color: "#9b8cff", emissive: "#9b8cff", emissiveIntensity: 0.3,
+      metalness: 0.5, roughness: 0.28
+    });
+    disposables.push(panelMat, panelEdgeMat);
+    const panels: { group: THREE.Group; phase: number; x: number; y: number }[] = [];
+    const addPanel = (x: number, y: number, z: number, phase: number) => {
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      const body = add(group, new THREE.BoxGeometry(0.56, 0.72, 0.045), panelMat);
+      body.rotation.z = x < 0 ? 0.08 : -0.08;
+      for (let i = 0; i < 4; i++) {
+        const bar = add(group, new THREE.BoxGeometry(0.29 - (i % 2) * 0.07, 0.018, 0.012), i === 1 ? haloInnerMat : panelEdgeMat,
+          -0.02, 0.19 - i * 0.105, 0.03);
+        bar.rotation.z = x < 0 ? 0.08 : -0.08;
+      }
+      const dot = add(group, new THREE.SphereGeometry(0.035, 12, 10), haloInnerMat, -0.19, 0.29, 0.04);
+      dot.scale.set(1, 1, 0.45);
+      stage.add(group);
+      panels.push({ group, phase, x, y });
+    };
+    addPanel(-1.66, 0.02, 0.08, 0.4);
+    addPanel(1.66, 0.12, 0.02, 2.2);
+
+    const orbitDots: THREE.Mesh[] = [];
+    const dotGeo = new THREE.SphereGeometry(0.035, 12, 10);
+    disposables.push(dotGeo);
+    for (let i = 0; i < 8; i++) {
+      const dot = new THREE.Mesh(dotGeo, i % 2 ? haloInnerMat : panelEdgeMat);
+      stage.add(dot);
+      orbitDots.push(dot);
+    }
+    const baseGlowMat = new THREE.MeshBasicMaterial({ color: "#9b8cff", transparent: true, opacity: 0.09, depthWrite: false });
+    disposables.push(baseGlowMat);
+    const baseGlow = add(root, new THREE.CircleGeometry(1.6, 64), baseGlowMat, 0, -0.84, -0.62);
+    baseGlow.rotation.x = -Math.PI / 2;
+
     new THREE.TextureLoader().load(HIM_SRC, (t) => {
       t.colorSpace = THREE.SRGBColorSpace;
       t.anisotropy = 4;
@@ -298,11 +364,11 @@ export default function CharacterScene() {
     root.add(bubble);
 
     // lights
-    scene.add(new THREE.AmbientLight(0xffffff, 1.0));
-    const key = new THREE.DirectionalLight(0xffffff, 2.4);
+    scene.add(new THREE.AmbientLight(0xbac2ff, 0.82));
+    const key = new THREE.DirectionalLight(0xe9e6ff, 2.1);
     key.position.set(-3, 5, 6);
     scene.add(key);
-    const rim = new THREE.DirectionalLight(0x86d0b3, 1.3);
+    const rim = new THREE.DirectionalLight(0x64e5d1, 1.55);
     rim.position.set(4, 2, -3);
     scene.add(rim);
 
@@ -371,6 +437,16 @@ export default function CharacterScene() {
       }
       root.rotation.y = target.x * 0.1;
       bubble.position.y = 2.45 + Math.sin(t * 1.4) * 0.06;
+      halo.rotation.z = -0.12 + Math.sin(t * 0.22) * 0.035;
+      haloInner.rotation.z = 0.22 - Math.sin(t * 0.28) * 0.045;
+      panels.forEach((p) => {
+        p.group.position.y = p.y + Math.sin(t * 0.9 + p.phase) * 0.045;
+        p.group.rotation.y = Math.sin(t * 0.45 + p.phase) * 0.07;
+      });
+      orbitDots.forEach((dot, i) => {
+        const a = (i / orbitDots.length) * Math.PI * 2 + t * 0.18;
+        dot.position.set(Math.cos(a) * 1.78, Math.sin(a) * 1.24, Math.sin(a * 2) * 0.08);
+      });
       sparks.forEach((s) => {
         const a = s.a + t * s.s;
         s.m.position.set(Math.cos(a) * s.r, s.y + Math.sin(t * 1.5 + s.a) * 0.12, Math.sin(a) * s.r * 0.5 + 0.3);
