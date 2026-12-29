@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/portfolio-vitrine-redesign]
   pull_request:
 
 jobs:
