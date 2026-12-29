@@ -199,14 +199,14 @@ export default function CharacterScene() {
       const startX = -total / 2 + keyW / 2 + (row === 1 ? 0.025 : row === 2 ? -0.018 : 0);
       for (let col = 0; col < count; col++) {
         const x = startX + col * (keyW + gap);
-        const z = -0.05 - row * 0.105;
+        const z = -0.25 + row * 0.13;
         const width = row === 4 && col >= 3 && col <= 7 ? 0.14 : keyW;
         add(laptop, new THREE.BoxGeometry(width, 0.026, 0.105), keyMat, x, 0.093, z);
         add(laptop, new THREE.BoxGeometry(width * 0.78, 0.004, 0.065), keyTopMat, x, 0.108, z);
       }
     }
-    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, -0.63);
-    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, -0.63);
+    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, 0.39);
+    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, 0.39);
 
     // Lid outer shell: sticker side (+Z) faces the camera; display side (-Z) faces Ahmed.
     const tex = stickerTexture();
@@ -218,15 +218,15 @@ export default function CharacterScene() {
     lidGeo.translate(0, 0.72, 0);
     disposables.push(lidGeo);
     const lid = new THREE.Mesh(lidGeo, [lidSide, lidSide, lidSide, lidSide, lidFace, lidSide]);
-    lid.position.set(0, 0.05, 0.42);
-    lid.rotation.x = -0.34;
+    lid.position.set(0, 0.05, -0.42);
+    lid.rotation.x = 0.34;
     laptop.add(lid);
     // Continuous hinge barrel and end caps make the display mechanically connected.
-    const hinge = add(laptop, new THREE.CylinderGeometry(0.035, 0.035, 2.12, 24), mat("#8992a7", 0.24), 0, 0.055, 0.405);
+    const hinge = add(laptop, new THREE.CylinderGeometry(0.035, 0.035, 2.12, 24), mat("#8992a7", 0.24), 0, 0.055, -0.405);
     hinge.rotation.z = Math.PI / 2;
-    const hingeCapL = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), -1.08, 0.055, 0.405);
+    const hingeCapL = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), -1.08, 0.055, -0.405);
     hingeCapL.rotation.z = Math.PI / 2;
-    const hingeCapR = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), 1.08, 0.055, 0.405);
+    const hingeCapR = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), 1.08, 0.055, -0.405);
     hingeCapR.rotation.z = Math.PI / 2;
 
     // Fully volumetric hands resting over the keys: palms, wrists, fingers and thumbs.
@@ -234,22 +234,22 @@ export default function CharacterScene() {
     const addTypingHand = (x: number, phase: number, thumbSide: number) => {
       const hand = new THREE.Group();
       const base = 0.135;
-      hand.position.set(x, base, -0.34);
+      hand.position.set(x, base, -0.12);
       laptop.add(hand);
       const palm = add(hand, new THREE.SphereGeometry(1, 24, 18), skin, 0, 0, 0.035);
       palm.scale.set(0.135, 0.047, 0.19);
-      const wrist = add(hand, new THREE.CapsuleGeometry(0.052, 0.22, 5, 12), skin, 0, -0.002, 0.235);
+      const wrist = add(hand, new THREE.CapsuleGeometry(0.052, 0.22, 5, 12), skin, 0, -0.002, -0.235);
       wrist.rotation.x = Math.PI / 2;
       const fingerXs = [-0.091, -0.031, 0.031, 0.091];
       const fingerLengths = [0.205, 0.245, 0.235, 0.19];
       fingerXs.forEach((fx, i) => {
-        const finger = add(hand, new THREE.CapsuleGeometry(0.027, fingerLengths[i], 5, 12), skin, fx, -0.002, -0.115 - (i === 1 ? 0.015 : 0));
+        const finger = add(hand, new THREE.CapsuleGeometry(0.027, fingerLengths[i], 5, 12), skin, fx, -0.002, 0.115 + (i === 1 ? 0.015 : 0));
         finger.rotation.x = Math.PI / 2;
         finger.rotation.y = (i - 1.5) * 0.045;
-        const knuckle = add(hand, new THREE.SphereGeometry(0.029, 12, 10), skin, fx, 0.004, -0.035);
+        const knuckle = add(hand, new THREE.SphereGeometry(0.029, 12, 10), skin, fx, 0.004, 0.035);
         knuckle.scale.set(1, 0.82, 1);
       });
-      const thumb = add(hand, new THREE.CapsuleGeometry(0.031, 0.115, 5, 12), skin, thumbSide * 0.145, -0.002, 0.005);
+      const thumb = add(hand, new THREE.CapsuleGeometry(0.031, 0.115, 5, 12), skin, thumbSide * 0.145, -0.002, -0.005);
       thumb.rotation.set(Math.PI / 2, 0, thumbSide * -0.62);
       typers.push({ m: hand, phase, base });
     };
