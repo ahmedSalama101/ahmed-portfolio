@@ -199,14 +199,14 @@ export default function CharacterScene() {
       const startX = -total / 2 + keyW / 2 + (row === 1 ? 0.025 : row === 2 ? -0.018 : 0);
       for (let col = 0; col < count; col++) {
         const x = startX + col * (keyW + gap);
-        const z = -0.25 + row * 0.13;
+        const z = 0.31 - row * 0.145;
         const width = row === 4 && col >= 3 && col <= 7 ? 0.14 : keyW;
         add(laptop, new THREE.BoxGeometry(width, 0.026, 0.105), keyMat, x, 0.093, z);
         add(laptop, new THREE.BoxGeometry(width * 0.78, 0.004, 0.065), keyTopMat, x, 0.108, z);
       }
     }
-    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, 0.39);
-    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, 0.39);
+    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, -0.53);
+    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, -0.53);
 
     // Lid outer shell: sticker side (+Z) faces the camera; display side (-Z) faces Ahmed.
     const tex = stickerTexture();
@@ -218,15 +218,15 @@ export default function CharacterScene() {
     lidGeo.translate(0, 0.72, 0);
     disposables.push(lidGeo);
     const lid = new THREE.Mesh(lidGeo, [lidSide, lidSide, lidSide, lidSide, lidFace, lidSide]);
-    lid.position.set(0, 0.05, -0.42);
-    lid.rotation.x = 0.34;
+    lid.position.set(0, 0.05, 0.42);
+    lid.rotation.x = -0.34;
     laptop.add(lid);
     // Continuous hinge barrel and end caps make the display mechanically connected.
-    const hinge = add(laptop, new THREE.CylinderGeometry(0.035, 0.035, 2.12, 24), mat("#8992a7", 0.24), 0, 0.055, -0.405);
+    const hinge = add(laptop, new THREE.CylinderGeometry(0.035, 0.035, 2.12, 24), mat("#8992a7", 0.24), 0, 0.055, 0.405);
     hinge.rotation.z = Math.PI / 2;
-    const hingeCapL = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), -1.08, 0.055, -0.405);
+    const hingeCapL = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), -1.08, 0.055, 0.405);
     hingeCapL.rotation.z = Math.PI / 2;
-    const hingeCapR = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), 1.08, 0.055, -0.405);
+    const hingeCapR = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), 1.08, 0.055, 0.405);
     hingeCapR.rotation.z = Math.PI / 2;
 
     // Fully volumetric hands resting over the keys: palms, wrists, fingers and thumbs.
@@ -234,7 +234,7 @@ export default function CharacterScene() {
     const addTypingHand = (x: number, phase: number, thumbSide: number) => {
       const hand = new THREE.Group();
       const base = 0.135;
-      hand.position.set(x, base, -0.12);
+      hand.position.set(x, base, -0.34);
       laptop.add(hand);
       const palm = add(hand, new THREE.SphereGeometry(1, 24, 18), skin, 0, 0, 0.035);
       palm.scale.set(0.135, 0.047, 0.19);
