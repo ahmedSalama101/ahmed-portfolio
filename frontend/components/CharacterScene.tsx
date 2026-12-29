@@ -4,7 +4,6 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { animate } from "motion/react";
 import { HIM_ASPECT, HIM_SRC } from "./himData";
-import { HAND_L_ASPECT, HAND_L_SRC, HAND_R_ASPECT, HAND_R_SRC } from "./handsData";
 
 /** Stylized toy-like 3D character: a developer flexing behind a sticker-covered laptop. */
 
@@ -185,18 +184,29 @@ export default function CharacterScene() {
     laptop.scale.setScalar(0.9);
     root.add(laptop);
 
-    // deck + keys
-    add(laptop, new THREE.BoxGeometry(2.3, 0.07, 1.15), mat("#2a2e38", 0.35), 0, 0.035, 0.15);
-    const kbTex = keyboardTexture();
-    disposables.push(kbTex);
-    const kbMat = new THREE.MeshStandardMaterial({ map: kbTex, roughness: 0.55, metalness: 0.03 });
-    disposables.push(kbMat);
-    const kbGeo = new THREE.PlaneGeometry(2.04, 0.88);
-    disposables.push(kbGeo);
-    const kb = new THREE.Mesh(kbGeo, kbMat);
-    kb.rotation.x = -Math.PI / 2;
-    kb.position.set(0, 0.073, 0.16);
-    laptop.add(kb);
+    // Precision-machined laptop base, individually modeled keycaps and trackpad.
+    const deckMat = mat("#252a35", 0.32);
+    const keyMat = mat("#485064", 0.42);
+    const keyTopMat = mat("#68738a", 0.38);
+    const trackMat = mat("#151a25", 0.28);
+    add(laptop, new THREE.BoxGeometry(2.34, 0.085, 1.18), deckMat, 0, 0.035, 0.15);
+    add(laptop, new THREE.BoxGeometry(2.12, 0.012, 0.78), mat("#171c27", 0.5), 0, 0.082, -0.02);
+    for (let row = 0; row < 5; row++) {
+      const count = row === 4 ? 11 : 13;
+      const keyW = row === 4 ? 0.125 : 0.132;
+      const gap = 0.018;
+      const total = count * keyW + (count - 1) * gap;
+      const startX = -total / 2 + keyW / 2 + (row === 1 ? 0.025 : row === 2 ? -0.018 : 0);
+      for (let col = 0; col < count; col++) {
+        const x = startX + col * (keyW + gap);
+        const z = -0.31 + row * 0.145;
+        const width = row === 4 && col >= 3 && col <= 7 ? 0.14 : keyW;
+        add(laptop, new THREE.BoxGeometry(width, 0.026, 0.105), keyMat, x, 0.093, z);
+        add(laptop, new THREE.BoxGeometry(width * 0.78, 0.004, 0.065), keyTopMat, x, 0.108, z);
+      }
+    }
+    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, 0.53);
+    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, 0.53);
 
     // lid (sticker side faces the camera)
     const tex = stickerTexture();
@@ -211,33 +221,40 @@ export default function CharacterScene() {
     lid.position.set(0, 0.05, -0.42);
     lid.rotation.x = 0.34;
     laptop.add(lid);
+    // Continuous hinge barrel and end caps make the display mechanically connected.
+    const hinge = add(laptop, new THREE.CylinderGeometry(0.035, 0.035, 2.12, 24), mat("#8992a7", 0.24), 0, 0.055, -0.405);
+    hinge.rotation.z = Math.PI / 2;
+    const hingeCapL = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), -1.08, 0.055, -0.405);
+    hingeCapL.rotation.z = Math.PI / 2;
+    const hingeCapR = add(laptop, new THREE.CylinderGeometry(0.048, 0.048, 0.08, 20), mat("#3b4354", 0.28), 1.08, 0.055, -0.405);
+    hingeCapR.rotation.z = Math.PI / 2;
 
-    // his two hands on the keys, wrists disappearing behind the lid
-    const handLoader = new THREE.TextureLoader();
-    const typers: { m: THREE.Mesh; phase: number; base: number }[] = [];
-    const addTypingHand = (src: string, aspect: number, x: number, phase: number) => {
-      const hm = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false, alphaTest: 0.02, side: THREE.DoubleSide });
-      disposables.push(hm);
-      const hh = 0.78;
-      const hg = new THREE.PlaneGeometry(hh * aspect, hh);
-      disposables.push(hg);
-      const hand = new THREE.Mesh(hg, hm);
-      hand.rotation.x = -1.02;
-      const base = 0.3;
-      hand.position.set(x, 0.3, -0.02);
+    // Fully volumetric hands resting over the keys: palms, wrists, fingers and thumbs.
+    const typers: { m: THREE.Group; phase: number; base: number }[] = [];
+    const addTypingHand = (x: number, phase: number, thumbSide: number) => {
+      const hand = new THREE.Group();
+      const base = 0.135;
+      hand.position.set(x, base, 0.34);
       laptop.add(hand);
-      typers.push({ m: hand, phase, base });
-      handLoader.load(src, (t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        hm.map = t;
-        hm.needsUpdate = true;
-        disposables.push(t);
-        if (reduce) renderer.render(scene, camera);
+      const palm = add(hand, new THREE.SphereGeometry(1, 24, 18), skin, 0, 0, 0.035);
+      palm.scale.set(0.135, 0.047, 0.19);
+      const wrist = add(hand, new THREE.CapsuleGeometry(0.052, 0.22, 5, 12), skin, 0, -0.002, 0.235);
+      wrist.rotation.x = Math.PI / 2;
+      const fingerXs = [-0.091, -0.031, 0.031, 0.091];
+      const fingerLengths = [0.205, 0.245, 0.235, 0.19];
+      fingerXs.forEach((fx, i) => {
+        const finger = add(hand, new THREE.CapsuleGeometry(0.027, fingerLengths[i], 5, 12), skin, fx, -0.002, -0.115 - (i === 1 ? 0.015 : 0));
+        finger.rotation.x = Math.PI / 2;
+        finger.rotation.y = (i - 1.5) * 0.045;
+        const knuckle = add(hand, new THREE.SphereGeometry(0.029, 12, 10), skin, fx, 0.004, -0.035);
+        knuckle.scale.set(1, 0.82, 1);
       });
+      const thumb = add(hand, new THREE.CapsuleGeometry(0.031, 0.115, 5, 12), skin, thumbSide * 0.145, -0.002, 0.005);
+      thumb.rotation.set(Math.PI / 2, 0, thumbSide * -0.62);
+      typers.push({ m: hand, phase, base });
     };
-    addTypingHand(HAND_L_SRC, HAND_L_ASPECT, -0.56, 0);
-    addTypingHand(HAND_R_SRC, HAND_R_ASPECT, 0.56, 1.7);
+    addTypingHand(-0.57, 0, -1);
+    addTypingHand(0.57, 1.7, 1);
 
     // character: Ahmed's own 3D-style portrait standing behind the laptop
     const hero = new THREE.Group();
