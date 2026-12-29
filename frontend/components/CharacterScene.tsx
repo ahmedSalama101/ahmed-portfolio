@@ -199,14 +199,14 @@ export default function CharacterScene() {
       const startX = -total / 2 + keyW / 2 + (row === 1 ? 0.025 : row === 2 ? -0.018 : 0);
       for (let col = 0; col < count; col++) {
         const x = startX + col * (keyW + gap);
-        const z = -0.58 + row * 0.13;
+        const z = 0.30 - row * 0.13;
         const width = row === 4 && col >= 3 && col <= 7 ? 0.14 : keyW;
         add(laptop, new THREE.BoxGeometry(width, 0.026, 0.105), keyMat, x, 0.093, z);
         add(laptop, new THREE.BoxGeometry(width * 0.78, 0.004, 0.065), keyTopMat, x, 0.108, z);
       }
     }
-    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, -0.53);
-    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, -0.53);
+    add(laptop, new THREE.BoxGeometry(0.66, 0.012, 0.29), trackMat, 0, 0.087, 0.39);
+    add(laptop, new THREE.BoxGeometry(0.58, 0.003, 0.22), mat("#30394b", 0.36), 0, 0.095, 0.39);
 
     // Lid outer shell: sticker side (+Z) faces the camera; display side (-Z) faces Ahmed.
     const tex = stickerTexture();
@@ -234,11 +234,11 @@ export default function CharacterScene() {
     const addTypingHand = (x: number, phase: number, thumbSide: number) => {
       const hand = new THREE.Group();
       const base = 0.135;
-      hand.position.set(x, base, -0.34);
+      hand.position.set(x, base, 0.30);
       laptop.add(hand);
       const palm = add(hand, new THREE.SphereGeometry(1, 24, 18), skin, 0, 0, 0.035);
       palm.scale.set(0.135, 0.047, 0.19);
-      const wrist = add(hand, new THREE.CapsuleGeometry(0.052, 0.22, 5, 12), skin, 0, -0.002, -0.235);
+      const wrist = add(hand, new THREE.CapsuleGeometry(0.052, 0.22, 5, 12), skin, 0, -0.002, 0.235);
       wrist.rotation.x = Math.PI / 2;
       const fingerXs = [-0.091, -0.031, 0.031, 0.091];
       const fingerLengths = [0.205, 0.245, 0.235, 0.19];
