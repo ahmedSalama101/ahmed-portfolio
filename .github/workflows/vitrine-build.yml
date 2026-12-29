@@ -32,7 +32,6 @@ jobs:
           cp frontend/public/vitrine/generated/hero.png frontend/public/vitrine/hero.png
           cp frontend/public/vitrine/generated/build.json frontend/public/vitrine/build.json
           cp frontend/vitrine/engine/viewer.js frontend/public/vitrine/engine/viewer.js
-          cp frontend/vitrine/generated/build.json frontend/public/vitrine/build.json
       - name: Commit generated assets
         run: |
           git config user.name "github-actions[bot]"
